@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASD Eventi & Adesioni</title>
+<!-- Favicon SVG (funziona in Chrome/Edge/Firefox senza file esterni) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M18 42V22h6l8 12 8-12h6v20h-6V31l-8 11-8-11v11z' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <!-- Se in futuro carichi file PNG reali nella stessa cartella di index.html, puoi usare anche questi: -->
+  <!-- <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" /> -->
+  <!-- <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" /> -->
+  <meta name="theme-color" content="#1d4ed8" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c687a;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --no: #b91c1c;
+      --no-bg: #fee2e2;
+      --num: #0369a1;
+      --num-bg: #e0f2fe;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #1d4ed8; color: #fff; font-weight: 800; font-size: 0.95rem;">
+          ASD
+        </span>
+        <h1 style="margin: 0; font-size: 1.2rem;">ASD — Eventi & Partecipazioni</h1>
+      </div> {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .badge-mode {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .badge-mode.live {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    main {
+      max-width: 920px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .events-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .events-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .event-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .event-tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-width: 210px;
+      text-align: left;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+
+    .event-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .event-tab .ev-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .event-tab .ev-title {
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 8px 0 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .kpi {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .kpi .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .small-select {
+      width: auto;
+      min-width: 150px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .small-btn {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .small-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .choice-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .choice-btn.selected-partecipo {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .choice-btn.selected-non {
+      background: var(--no-bg);
+      border-color: var(--no);
+      color: var(--no);
+    }
+
+    .choice-btn.selected-numero {
+      background: var(--num-bg);
+      border-color: var(--num);
+      color: var(--num);
+    }
+
+    .submit-btn {
+      margin-top: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filters select, .filters input {
+      max-width: 240px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .pill-partecipo { background: var(--ok-bg); color: var(--ok); }
+    .pill-non { background: var(--no-bg); color: var(--no); }
+    .pill-numero { background: var(--num-bg); color: var(--num); }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>ASD — Eventi & Partecipazioni</h1>
+      <span id="modeBadge" class="badge-mode">Modalità Demo (locale)</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="events-toolbar">
+        <div class="muted" id="eventsSummaryLabel">Eventi in programma</div>
+        <div class="events-controls">
+          <select id="filterMeseEvento" class="small-select" aria-label="Filtra per mese">
+            <option value="">Tutti i mesi</option>
+          </select>
+          <button type="button" id="togglePassatiBtn" class="small-btn">Mostra passate</button>
+        </div>
+      </div>
+
+      <div id="eventTabs" class="event-tabs"></div>
+
+      <div id="eventDetail" style="margin-top: 14px;">
+        <h2 id="evTitle" style="margin: 0;">Nessun evento selezionato</h2>
+        <div id="evMeta" class="event-meta"></div>
+        <div id="evNotes" class="muted"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Adesioni "Partecipo"</div>
+            <div id="kpiPartecipo" class="val">0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Gruppi "Numero"</div>
+            <div id="kpiNumero" class="val">0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Totale Persone Stimato</div>
+            <div id="kpiPersone" class="val">0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Non partecipano</div>
+            <div id="kpiNon" class="val">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top: 0;">Aggiorna la tua partecipazione</h3>
+      <form id="adesioneForm">
+        <div class="form-grid">
+          <div>
+            <label for="atletaSelect">Atleta</label>
+            <select id="atletaSelect" required></select>
+          </div>
+
+          <div>
+            <label>Stato partecipazione</label>
+            <div class="choice-group">
+              <button type="button" class="choice-btn" data-tipo="Partecipo">Partecipo</button>
+              <button type="button" class="choice-btn" data-tipo="Non partecipo">Non partecipo</button>
+              <button type="button" class="choice-btn" data-tipo="Numero">Numero</button>
+            </div>
+          </div>
+
+          <div id="numeroBox" style="display: none;">
+            <label for="numeroPersoneInput">Totale persone (atleta + familiari)</label>
+            <input type="number" id="numeroPersoneInput" min="2" max="20" value="3" />
+          </div>
+
+          <div>
+            <label for="noteInput">Note (opzionale)</label>
+            <input type="text" id="noteInput" placeholder="Es. arrivo 9:15, 2 genitori..." />
+          </div>
+        </div>
+
+        <button id="saveBtn" type="submit" class="submit-btn">Salva partecipazione</button>
+        <div id="statusMsg" class="status-msg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top: 0;">Modifica categoria atleta</h3>
+      <div class="form-grid">
+        <div>
+          <label for="editCatAtletaSelect">Atleta</label>
+          <select id="editCatAtletaSelect"></select>
+        </div>
+        <div>
+          <label for="nuovaCategoriaInput">Nuova categoria</label>
+          <input type="text" id="nuovaCategoriaInput" list="categorieSuggerite" placeholder="Es. U14, U16, Assoluti..." />
+          <datalist id="categorieSuggerite"></datalist>
+        </div>
+      </div>
+      <button type="button" id="saveCatBtn" class="submit-btn" style="background: #0f766e;">
+        Aggiorna categoria
+      </button>
+      <div id="catStatusMsg" class="status-msg"></div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top: 0;">Elenco partecipazioni evento</h3>
+      <div class="filters">
+        <select id="filterCategoria">
+          <option value="">Tutte le categorie</option>
+        </select>
+        <select id="filterTipo">
+          <option value="">Tutti gli stati</option>
+          <option value="Partecipo">Partecipo</option>
+          <option value="Numero">Numero</option>
+          <option value="Non partecipo">Non partecipo</option>
+        </select>
+        <input type="text" id="filterNome" placeholder="Cerca nome..." />
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Atleta</th>
+              <th>Categoria</th>
+              <th>Stato</th>
+              <th>Persone</th>
+              <th>Note</th>
+              <th>Aggiornato</th>
+            </tr>
+          </thead>
+          <tbody id="adesioniBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // INCOLLA QUI L'URL "/exec" DEL TUO GOOGLE APPS SCRIPT
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGwk6j8WOSsGHe9e6WsPNtU282c2f3D_f0vJCbkPii6EIpZY7y7gKKaVDkTqerbrH27g/exec";
+
+    const DEMO_DATA = {
+      eventi: [
+        {
+          id_evento: "EVT-000",
+          titolo: "Gara Passata (esempio)",
+          data_evento: "2026-10-10",
+          ora_ritrovo: "08:30",
+          luogo: "Pista Comunale",
+          categorie: "U14",
+          scadenza_adesioni: "2026-10-08",
+          stato_evento: "Chiuso",
+          note_evento: "Evento passato nascosto di default."
+        },
+        {
+          id_evento: "EVT-001",
+          titolo: "Gara Regionale Indoor",
+          data_evento: "2027-01-24",
+          ora_ritrovo: "08:00",
+          luogo: "PalaSport Ancona",
+          categorie: "U12, U14, Assoluti",
+          scadenza_adesioni: "2027-01-20",
+          stato_evento: "Aperto",
+          note_evento: "Ritrovo all'ingresso principale con divisa sociale."
+        },
+        {
+          id_evento: "EVT-002",
+          titolo: "Trofeo Sociale & Pranzo Famiglie",
+          data_evento: "2027-02-07",
+          ora_ritrovo: "09:00",
+          luogo: "Impianto Comunale",
+          categorie: "Tutte",
+          scadenza_adesioni: "2027-02-03",
+          stato_evento: "Aperto",
+          note_evento: "Indicare 'Numero' (atleta + familiari) per conteggio posti."
+        }
+      ],
+      atleti: [
+        { id_atleta: "ATL-001", nome_cognome: "Marco Rossi", categoria: "U14", attivo: "SI" },
+        { id_atleta: "ATL-002", nome_cognome: "Giulia Bianchi", categoria: "U14", attivo: "SI" },
+        { id_atleta: "ATL-003", nome_cognome: "Luca Verdi", categoria: "U12", attivo: "SI" },
+        { id_atleta: "ATL-004", nome_cognome: "Sofia Neri", categoria: "Assoluti", attivo: "SI" }
+      ],
+      adesioni: [
+        {
+          id_adesione: "ADE-1",
+          id_evento: "EVT-001",
+          id_atleta: "ATL-001",
+          tipo_risposta: "Partecipo",
+          numero_persone: 1,
+          note: "",
+          aggiornato_il: "2027-01-10 17:20"
+        },
+        {
+          id_adesione: "ADE-2",
+          id_evento: "EVT-002",
+          id_atleta: "ATL-002",
+          tipo_risposta: "Numero",
+          numero_persone: 3,
+          note: "Atleta + 2 genitori",
+          aggiornato_il: "2027-01-12 09:10"
+        }
+      ]
+    };
+
+    let state = {
+      eventi: [],
+      atleti: [],
+      adesioni: [],
+      selectedEventId: null,
+      selectedTipo: "Partecipo",
+      showPastEvents: false,
+      selectedMonth: ""
+    };
+
+    const modeBadge = document.getElementById("modeBadge");
+    const eventsSummaryLabel = document.getElementById("eventsSummaryLabel");
+    const filterMeseEvento = document.getElementById("filterMeseEvento");
+    const togglePassatiBtn = document.getElementById("togglePassatiBtn");
+    const eventTabs = document.getElementById("eventTabs");
+    const atletaSelect = document.getElementById("atletaSelect");
+    const numeroBox = document.getElementById("numeroBox");
+    const numeroPersoneInput = document.getElementById("numeroPersoneInput");
+    const noteInput = document.getElementById("noteInput");
+    const adesioneForm = document.getElementById("adesioneForm");
+    const saveBtn = document.getElementById("saveBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const adesioniBody = document.getElementById("adesioniBody");
+    const filterCategoria = document.getElementById("filterCategoria");
+    const filterTipo = document.getElementById("filterTipo");
+    const filterNome = document.getElementById("filterNome");
+
+    const editCatAtletaSelect = document.getElementById("editCatAtletaSelect");
+    const nuovaCategoriaInput = document.getElementById("nuovaCategoriaInput");
+    const categorieSuggerite = document.getElementById("categorieSuggerite");
+    const saveCatBtn = document.getElementById("saveCatBtn");
+    const catStatusMsg = document.getElementById("catStatusMsg");
+
+    function normalizeDateStr(val) {
+      if (!val) return "";
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, "0");
+        const d = String(val.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      const s = String(val).trim();
+      const matchIso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (matchIso) return matchIso[1];
+      const matchIt = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (matchIt) {
+        return `${matchIt[3]}-${matchIt[2].padStart(2, "0")}-${matchIt[1].padStart(2, "0")}`;
+      }
+      return s;
+    }
+
+    function getFilteredEventi() {
+      const today = new Date();
+      const cutoff = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3);
+
+      return state.eventi.filter(ev => {
+        const dateStr = normalizeDateStr(ev.data_evento);
+
+        if (!state.showPastEvents && dateStr) {
+          const parts = dateStr.split("-");
+          if (parts.length === 3) {
+            const evDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            if (!isNaN(evDate.getTime()) && evDate < cutoff) {
+              return false;
+            }
+          }
+        }
+
+        if (state.selectedMonth && !dateStr.startsWith(state.selectedMonth)) {
+          return false;
+        }
+
+        return true;
+      });
+    }
+
+    function setTipoSelection(tipo) {
+      state.selectedTipo = tipo;
+      document.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.classList.remove("selected-partecipo", "selected-non", "selected-numero");
+        if (btn.dataset.tipo === tipo) {
+          if (tipo === "Partecipo") btn.classList.add("selected-partecipo");
+          if (tipo === "Non partecipo") btn.classList.add("selected-non");
+          if (tipo === "Numero") btn.classList.add("selected-numero");
+        }
+      });
+      numeroBox.style.display = tipo === "Numero" ? "block" : "none";
+    }
+
+    document.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => setTipoSelection(btn.dataset.tipo));
+    });
+
+    async function loadData() {
+      if (!SCRIPT_URL) {
+        modeBadge.textContent = "Modalità Demo (locale)";
+        modeBadge.classList.remove("live");
+        applyData(DEMO_DATA);
+        return;
+      }
+
+      modeBadge.textContent = "Collegato a Google Sheets";
+      modeBadge.classList.add("live");
+      const res = await fetch(`${SCRIPT_URL}?action=init`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Errore caricamento dati");
+      applyData(data);
+    }
+
+    function ensureValidSelectedEvent() {
+      const visibili = getFilteredEventi();
+      if (!visibili.some(e => String(e.id_evento) === String(state.selectedEventId))) {
+        state.selectedEventId = visibili.length > 0 ? visibili[0].id_evento : null;
+      }
+    }
+
+    function applyData(data) {
+      state.eventi = (data.eventi || [])
+        .filter(e => String(e.stato_evento || "Aperto").trim().toLowerCase() !== "annullato")
+        .sort((a, b) => normalizeDateStr(a.data_evento).localeCompare(normalizeDateStr(b.data_evento)));
+
+      state.atleti = data.atleti || [];
+      state.adesioni = data.adesioni || [];
+
+      renderMesiFilter();
+      ensureValidSelectedEvent();
+      renderAtletiSelect();
+      syncCategorieEditor();
+      renderCategorieFilter();
+      renderAll();
+    }
+
+    function renderMesiFilter() {
+      const mesi = [...new Set(
+        state.eventi
+          .map(e => normalizeDateStr(e.data_evento).slice(0, 7))
+          .filter(m => /^\d{4}-\d{2}$/.test(m))
+      )].sort();
+
+      filterMeseEvento.innerHTML = `<option value="">Tutti i mesi</option>` +
+        mesi.map(m => `<option value="${m}">${m}</option>`).join("");
+      filterMeseEvento.value = state.selectedMonth || "";
+    }
+
+    function renderAtletiSelect() {
+      const current = atletaSelect.value;
+      atletaSelect.innerHTML = `<option value="">-- Seleziona atleta --</option>` +
+        state.atleti
+          .slice()
+          .sort((a, b) => String(a.nome_cognome).localeCompare(String(b.nome_cognome)))
+          .map(a => `<option value="${a.id_atleta}">${a.nome_cognome} (${a.categoria || "-"})</option>`)
+          .join("");
+      if (current && state.atleti.some(a => String(a.id_atleta) === String(current))) {
+        atletaSelect.value = current;
+      }
+    }
+
+    function syncCategorieEditor() {
+      const current = editCatAtletaSelect.value;
+      editCatAtletaSelect.innerHTML = `<option value="">-- Seleziona atleta --</option>` +
+        state.atleti
+          .slice()
+          .sort((a, b) => String(a.nome_cognome).localeCompare(String(b.nome_cognome)))
+          .map(a => `<option value="${a.id_atleta}">${a.nome_cognome} (${a.categoria || "-"})</option>`)
+          .join("");
+
+      if (current && state.atleti.some(a => String(a.id_atleta) === String(current))) {
+        editCatAtletaSelect.value = current;
+        const atl = state.atleti.find(a => String(a.id_atleta) === String(current));
+        if (atl && !nuovaCategoriaInput.value) nuovaCategoriaInput.value = atl.categoria || "";
+      }
+
+      const cats = [...new Set(state.atleti.map(a => a.categoria).filter(Boolean))].sort();
+      categorieSuggerite.innerHTML = cats.map(c => `<option value="${c}"></option>`).join("");
+    }
+
+    editCatAtletaSelect.addEventListener("change", () => {
+      const atl = state.atleti.find(a => String(a.id_atleta) === String(editCatAtletaSelect.value));
+      nuovaCategoriaInput.value = atl ? (atl.categoria || "") : "";
+      catStatusMsg.textContent = "";
+    });
+
+    saveCatBtn.addEventListener("click", async () => {
+      catStatusMsg.textContent = "";
+      const idAtleta = editCatAtletaSelect.value;
+      const nuovaCat = nuovaCategoriaInput.value.trim();
+
+      if (!idAtleta) {
+        catStatusMsg.style.color = "var(--no)";
+        catStatusMsg.textContent = "Seleziona prima un atleta.";
+        return;
+      }
+      if (!nuovaCat) {
+        catStatusMsg.style.color = "var(--no)";
+        catStatusMsg.textContent = "Inserisci una categoria.";
+        return;
+      }
+
+      saveCatBtn.disabled = true;
+      saveCatBtn.textContent = "Aggiornamento...";
+
+      try {
+        let updatedAtleta;
+        if (!SCRIPT_URL) {
+          const found = state.atleti.find(a => String(a.id_atleta) === String(idAtleta));
+          updatedAtleta = { ...(found || { id_atleta: idAtleta }), categoria: nuovaCat };
+        } else {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateCategoriaAtleta",
+              id_atleta: idAtleta,
+              categoria: nuovaCat
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "Errore aggiornamento categoria");
+          updatedAtleta = data.atleta;
+        }
+
+        const idx = state.atleti.findIndex(a => String(a.id_atleta) === String(idAtleta));
+        if (idx > -1) state.atleti[idx] = { ...state.atleti[idx], ...updatedAtleta };
+
+        renderAtletiSelect();
+        syncCategorieEditor();
+        renderCategorieFilter();
+        renderAdesioniTable();
+
+        catStatusMsg.style.color = "var(--ok)";
+        catStatusMsg.textContent = "Categoria aggiornata!";
+      } catch (err) {
+        catStatusMsg.style.color = "var(--no)";
+        catStatusMsg.textContent = "Errore: " + err.message;
+      } finally {
+        saveCatBtn.disabled = false;
+        saveCatBtn.textContent = "Aggiorna categoria";
+      }
+    });
+
+    function renderCategorieFilter() {
+      const cats = [...new Set(state.atleti.map(a => a.categoria).filter(Boolean))].sort();
+      const current = filterCategoria.value;
+      filterCategoria.innerHTML = `<option value="">Tutte le categorie</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (current) filterCategoria.value = current;
+    }
+
+    function renderAll() {
+      renderEventTabs();
+      renderEventDetail();
+      renderAdesioniTable();
+    }
+
+    function renderEventTabs() {
+      const visibili = getFilteredEventi();
+      eventsSummaryLabel.textContent = state.showPastEvents
+        ? `Tutti gli eventi (${visibili.length})`
+        : `Eventi in programma (${visibili.length})`;
+
+      if (visibili.length === 0) {
+        eventTabs.innerHTML = `<div class="muted">Nessun evento trovato per il filtro selezionato.</div>`;
+        return;
+      }
+
+      eventTabs.innerHTML = visibili.map(ev => {
+        const active = String(ev.id_evento) === String(state.selectedEventId) ? "active" : "";
+        const dateStr = normalizeDateStr(ev.data_evento);
+        return `
+          <button type="button" class="event-tab ${active}" data-id="${ev.id_evento}">
+            <div class="ev-date">${dateStr || ""} · ${ev.ora_ritrovo || ""}</div>
+            <div class="ev-title">${ev.titolo}</div>
+          </button>
+        `;
+      }).join("");
+
+      eventTabs.querySelectorAll(".event-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.selectedEventId = tab.dataset.id;
+          prefillFormForSelected();
+          renderAll();
+        });
+      });
+    }
+
+    function prefillFormForSelected() {
+      const idAtleta = atletaSelect.value;
+      if (!idAtleta || !state.selectedEventId) return;
+      const existing = state.adesioni.find(
+        x => String(x.id_evento) === String(state.selectedEventId) && String(x.id_atleta) === String(idAtleta)
+      );
+      if (existing) {
+        setTipoSelection(existing.tipo_risposta || "Partecipo");
+        if (existing.tipo_risposta === "Numero") {
+          numeroPersoneInput.value = existing.numero_persone || 2;
+        }
+        noteInput.value = existing.note || "";
+      } else {
+        setTipoSelection("Partecipo");
+        numeroPersoneInput.value = 3;
+        noteInput.value = "";
+      }
+    }
+
+    atletaSelect.addEventListener("change", prefillFormForSelected);
+
+    filterMeseEvento.addEventListener("change", (e) => {
+      state.selectedMonth = e.target.value;
+      ensureValidSelectedEvent();
+      prefillFormForSelected();
+      renderAll();
+    });
+
+    togglePassatiBtn.addEventListener("click", () => {
+      state.showPastEvents = !state.showPastEvents;
+      togglePassatiBtn.textContent = state.showPastEvents ? "Solo prossime" : "Mostra passate";
+      togglePassatiBtn.classList.toggle("active", state.showPastEvents);
+      ensureValidSelectedEvent();
+      prefillFormForSelected();
+      renderAll();
+    });
+
+    function renderEventDetail() {
+      const ev = state.eventi.find(e => String(e.id_evento) === String(state.selectedEventId));
+      if (!ev) {
+        document.getElementById("evTitle").textContent = "Nessun evento selezionato";
+        document.getElementById("evMeta").innerHTML = "";
+        document.getElementById("evNotes").textContent = "Prova a cambiare mese o clicca su 'Mostra passate'.";
+        document.getElementById("kpiPartecipo").textContent = 0;
+        document.getElementById("kpiNumero").textContent = 0;
+        document.getElementById("kpiPersone").textContent = 0;
+        document.getElementById("kpiNon").textContent = 0;
+        return;
+      }
+
+      const dateStr = normalizeDateStr(ev.data_evento);
+      const scadStr = normalizeDateStr(ev.scadenza_adesioni);
+
+      document.getElementById("evTitle").textContent = ev.titolo;
+      document.getElementById("evMeta").innerHTML = `
+        <span>📅 ${dateStr || "-"}</span>
+        <span>⏰ Ritrovo: ${ev.ora_ritrovo || "-"}</span>
+        <span>📍 ${ev.luogo || "-"}</span>
+        <span>🏷️ Categorie: ${ev.categorie || "Tutte"}</span>
+        <span>⏳ Scadenza: ${scadStr || "-"}</span>
+      `;
+      document.getElementById("evNotes").textContent = ev.note_evento || "";
+
+      const evAdesioni = state.adesioni.filter(a => String(a.id_evento) === String(ev.id_evento));
+      const countPartecipo = evAdesioni.filter(a => a.tipo_risposta === "Partecipo").length;
+      const countNumero = evAdesioni.filter(a => a.tipo_risposta === "Numero").length;
+      const countNon = evAdesioni.filter(a => a.tipo_risposta === "Non partecipo").length;
+
+      const totalPersone = evAdesioni.reduce((sum, a) => {
+        if (a.tipo_risposta === "Partecipo") return sum + 1;
+        if (a.tipo_risposta === "Numero") return sum + (parseInt(a.numero_persone, 10) || 2);
+        return sum;
+      }, 0);
+
+      document.getElementById("kpiPartecipo").textContent = countPartecipo;
+      document.getElementById("kpiNumero").textContent = countNumero;
+      document.getElementById("kpiPersone").textContent = totalPersone;
+      document.getElementById("kpiNon").textContent = countNon;
+    }
+
+    function renderAdesioniTable() {
+      if (!state.selectedEventId) {
+        adesioniBody.innerHTML = `<tr><td colspan="6" class="muted">Nessun evento selezionato.</td></tr>`;
+        return;
+      }
+
+      const atletiMap = new Map(state.atleti.map(a => [String(a.id_atleta), a]));
+      const catFilter = filterCategoria.value;
+      const tipoFilter = filterTipo.value;
+      const nomeFilter = filterNome.value.trim().toLowerCase();
+
+      const rows = state.adesioni
+        .filter(x => String(x.id_evento) === String(state.selectedEventId))
+        .map(x => {
+          const atleta = atletiMap.get(String(x.id_atleta)) || {};
+          const persone = x.tipo_risposta === "Partecipo"
+            ? 1
+            : x.tipo_risposta === "Numero"
+              ? (parseInt(x.numero_persone, 10) || 2)
+              : 0;
+          return {
+            ...x,
+            nome_cognome: atleta.nome_cognome || x.id_atleta,
+            categoria: atleta.categoria || "-",
+            persone
+          };
+        })
+        .filter(r => (!catFilter || r.categoria === catFilter))
+        .filter(r => (!tipoFilter || r.tipo_risposta === tipoFilter))
+        .filter(r => (!nomeFilter || String(r.nome_cognome).toLowerCase().includes(nomeFilter)));
+
+      if (rows.length === 0) {
+        adesioniBody.innerHTML = `<tr><td colspan="6" class="muted">Nessuna partecipazione registrata con questi filtri.</td></tr>`;
+        return;
+      }
+
+      adesioniBody.innerHTML = rows.map(r => {
+        const pillClass = r.tipo_risposta === "Partecipo"
+          ? "pill-partecipo"
+          : r.tipo_risposta === "Non partecipo"
+            ? "pill-non"
+            : "pill-numero";
+        return `
+          <tr>
+            <td><strong>${r.nome_cognome}</strong></td>
+            <td>${r.categoria}</td>
+            <td><span class="pill ${pillClass}">${r.tipo_risposta}</span></td>
+            <td>${r.persone}</td>
+            <td>${r.note || ""}</td>
+            <td class="muted">${r.aggiornato_il || ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    [filterCategoria, filterTipo, filterNome].forEach(el => {
+      el.addEventListener("input", renderAdesioniTable);
+      el.addEventListener("change", renderAdesioniTable);
+    });
+
+    adesioneForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = "";
+
+      if (!state.selectedEventId) {
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Seleziona prima un evento.";
+        return;
+      }
+
+      const idAtleta = atletaSelect.value;
+      if (!idAtleta) {
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Seleziona prima un atleta.";
+        return;
+      }
+
+      const payload = {
+        action: "upsertAdesione",
+        id_evento: state.selectedEventId,
+        id_atleta: idAtleta,
+        tipo_risposta: state.selectedTipo,
+        numero_persone: state.selectedTipo === "Numero" ? parseInt(numeroPersoneInput.value, 10) || 2 : (state.selectedTipo === "Partecipo" ? 1 : 0),
+        note: noteInput.value.trim()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Salvataggio...";
+
+      try {
+        let savedRecord;
+        if (!SCRIPT_URL) {
+          const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+          savedRecord = {
+            id_adesione: "ADE-DEMO",
+            ...payload,
+            aggiornato_il: now
+          };
+        } else {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "Errore salvataggio");
+          savedRecord = data.adesione;
+        }
+
+        const idx = state.adesioni.findIndex(
+          x => String(x.id_evento) === String(savedRecord.id_evento) && String(x.id_atleta) === String(savedRecord.id_atleta)
+        );
+        if (idx > -1) state.adesioni[idx] = savedRecord;
+        else state.adesioni.push(savedRecord);
+
+        renderAll();
+        statusMsg.style.color = "var(--ok)";
+        statusMsg.textContent = "Partecipazione salvata correttamente!";
+      } catch (err) {
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Errore: " + err.message;
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Salva partecipazione";
+      }
+    });
+
+    setTipoSelection("Partecipo");
+    loadData().catch(err => {
+      statusMsg.style.color = "var(--no)";
+      statusMsg.textContent = "Errore caricamento iniziale: " + err.message;
+    });
+  </script>
+</body>
+</html>

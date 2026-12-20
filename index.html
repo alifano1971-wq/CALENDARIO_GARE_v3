@@ -321,17 +321,69 @@
     .pill-numero { background: var(--num-bg); color: var(--num); }
 
     .muted { color: var(--muted); font-size: 0.88rem; }
-      .btn-cancella { background: var(--no, #c0392b); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
-    .btn-cancella:disabled { opacity: .6; cursor: wait; }
-      html, body { overflow-x: hidden; }
+
+    /* --- Vista centrata, senza scorrimento laterale (20/12/2026) --- */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body { margin-left: auto; margin-right: auto; }
-    table { display: block; max-width: 100%; overflow-x: auto; }
+    header, main, .card { max-width: 100%; }
+    .header-inner, main {
+      width: 100%;
+      max-width: 920px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .card { overflow: hidden; }
+    img, select, input, button { max-width: 100%; }
+    .event-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      overflow-x: visible;
+    }
+    .event-tab { min-width: 0; width: 100%; }
+    .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); }
+    .filters select, .filters input { max-width: 100%; flex: 1 1 160px; }
+    .table-wrap { width: 100%; overflow-x: hidden; }
+    table { table-layout: fixed; }
+    th, td { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 640px) {
+      header { padding: 14px 12px; }
+      .header-inner { justify-content: center; text-align: center; }
+      main { padding: 0 10px 32px; margin-top: 14px; }
+      .card { padding: 14px 12px; }
+      .events-toolbar, .events-controls { justify-content: center; }
+      .event-tabs { grid-template-columns: 1fr; }
+      .choice-group { grid-template-columns: 1fr; }
+      table { font-size: 0.8rem; }
+      th, td { padding: 8px 4px; }
+    }
+
+    .delete-btn {
+      margin-top: 10px;
+      background: #fff;
+      color: var(--no);
+      border: 1px solid var(--no);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .delete-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-cancella { background: var(--no); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+    .btn-cancella:disabled { opacity: .6; cursor: wait; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <h1>ASD — Eventi & Partecipazioni</h1>
+      <div class="muted" style="width:100%;text-align:center;font-size:0.78rem;">Versione centrata 20/12/2026</div>
       <span id="modeBadge" class="badge-mode">Modalità Demo (locale)</span>
     </div>
   </header>
@@ -406,6 +458,7 @@
         </div>
 
         <button id="saveBtn" type="submit" class="submit-btn">Salva partecipazione</button>
+        <button id="deleteBtn" type="button" class="delete-btn">Annulla partecipazione</button>
         <div id="statusMsg" class="status-msg"></div>
       </form>
     </section>
@@ -444,7 +497,7 @@
         <input type="text" id="filterNome" placeholder="Cerca nome..." />
       </div>
 
-      <div style="overflow-x: auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -552,6 +605,7 @@
     const noteInput = document.getElementById("noteInput");
     const adesioneForm = document.getElementById("adesioneForm");
     const saveBtn = document.getElementById("saveBtn");
+    const deleteBtn = document.getElementById("deleteBtn");
     const statusMsg = document.getElementById("statusMsg");
     const adesioniBody = document.getElementById("adesioniBody");
     const filterCategoria = document.getElementById("filterCategoria");
@@ -830,43 +884,7 @@
         noteInput.value = existing.note || "";
       } else {
     
-    adesioniBody.addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-cancella]");
-      if (!btn) return;
-      const nome = btn.dataset.nome || "questo atleta";
-      if (!confirm(`Cancellare la partecipazione di ${nome} a questo evento?`)) return;
-      btn.disabled = true;
-      btn.textContent = "Cancellazione...";
-      statusMsg.textContent = "";
-      try {
-        const payload = {
-          action: "deleteAdesione",
-          id_adesione: btn.dataset.cancella,
-          id_evento: state.selectedEventId,
-          id_atleta: btn.dataset.atleta
-        };
-        if (SCRIPT_URL) {
-          const res = await fetch(SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || "Lo script Google non supporta ancora la cancellazione (action deleteAdesione)");
-        }
-        state.adesioni = state.adesioni.filter(x => !(String(x.id_evento) === String(state.selectedEventId) && String(x.id_atleta) === String(btn.dataset.atleta)));
-        renderAll();
-        statusMsg.style.color = "var(--ok)";
-        statusMsg.textContent = `Partecipazione di ${nome} cancellata.`;
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Cancella";
-        statusMsg.style.color = "var(--no)";
-        statusMsg.textContent = "Errore cancellazione: " + err.message;
-      }
-    });
-
-    setTipoSelection("Partecipo");
+        setTipoSelection("Partecipo");
         numeroPersoneInput.value = 3;
         noteInput.value = "";
       }
@@ -1058,6 +1076,106 @@
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = "Salva partecipazione";
+      }
+    });
+
+    let pendingDeleteKey = null;
+    let pendingDeleteTimer = null;
+    deleteBtn.addEventListener("click", async () => {
+      if (!state.selectedEventId) {
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Seleziona prima un evento.";
+        return;
+      }
+      const idAtleta = atletaSelect.value;
+      if (!idAtleta) {
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Seleziona prima un atleta.";
+        return;
+      }
+      const atleta = state.atleti.find(a => String(a.id_atleta) === String(idAtleta));
+      const evento = state.eventi.find(e => String(e.id_evento) === String(state.selectedEventId));
+      const nome = atleta ? atleta.nome_cognome : "questo atleta";
+      const titolo = evento ? evento.titolo : "questo evento";
+      const key = String(state.selectedEventId) + "|" + String(idAtleta);
+      if (pendingDeleteKey !== key) {
+        pendingDeleteKey = key;
+        deleteBtn.textContent = "Confermi? Tocca di nuovo per annullare";
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = `Annullare la partecipazione di ${nome} a "${titolo}"? Tocca di nuovo il tasto per confermare.`;
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteKey = null;
+          deleteBtn.textContent = "Annulla partecipazione";
+        }, 6000);
+        return;
+      }
+      clearTimeout(pendingDeleteTimer);
+      pendingDeleteKey = null;
+      deleteBtn.disabled = true;
+      deleteBtn.textContent = "Annullamento...";
+      try {
+        if (SCRIPT_URL) {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "deleteAdesione",
+              id_evento: state.selectedEventId,
+              id_atleta: idAtleta
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "Errore annullamento partecipazione");
+        }
+        state.adesioni = state.adesioni.filter(
+          x => !(String(x.id_evento) === String(state.selectedEventId) && String(x.id_atleta) === String(idAtleta))
+        );
+        renderAll();
+        statusMsg.style.color = "var(--ok)";
+        statusMsg.textContent = "Partecipazione annullata: atleta cancellato da questo evento.";
+      } catch (err) {
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Errore: " + err.message;
+      } finally {
+        deleteBtn.disabled = false;
+        deleteBtn.textContent = "Annulla partecipazione";
+      }
+    });
+
+    adesioniBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-cancella]");
+      if (!btn) return;
+      const nome = btn.dataset.nome || "questo atleta";
+      if (!confirm(`Cancellare la partecipazione di ${nome} a questo evento?`)) return;
+      btn.disabled = true;
+      btn.textContent = "Cancellazione...";
+      statusMsg.textContent = "";
+      try {
+        const payload = {
+          action: "deleteAdesione",
+          id_adesione: btn.dataset.cancella,
+          id_evento: state.selectedEventId,
+          id_atleta: btn.dataset.atleta
+        };
+        if (SCRIPT_URL) {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "Lo script Google non supporta ancora la cancellazione (action deleteAdesione)");
+        }
+        state.adesioni = state.adesioni.filter(x => !(String(x.id_evento) === String(state.selectedEventId) && String(x.id_atleta) === String(btn.dataset.atleta)));
+        renderAll();
+        statusMsg.style.color = "var(--ok)";
+        statusMsg.textContent = `Partecipazione di ${nome} cancellata.`;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Cancella";
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Errore cancellazione: " + err.message;
       }
     });
 

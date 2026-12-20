@@ -323,6 +323,9 @@
     .muted { color: var(--muted); font-size: 0.88rem; }
       .btn-cancella { background: var(--no, #c0392b); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
     .btn-cancella:disabled { opacity: .6; cursor: wait; }
+      html, body { overflow-x: hidden; }
+    body { margin-left: auto; margin-right: auto; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -462,7 +465,7 @@
 
   <script>
     // INCOLLA QUI L'URL "/exec" DEL TUO GOOGLE APPS SCRIPT
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyN7_xuojVsOgXZ9GQV9rZwNDzqAawbl4SrfEL1qrpATtpKwADG5gH-4t_KmlAvF-lVgQ/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGwk6j8WOSsGHe9e6WsPNtU282c2f3D_f0vJCbkPii6EIpZY7y7gKKaVDkTqerbrH27g/exec";
 
     const DEMO_DATA = {
       eventi: [

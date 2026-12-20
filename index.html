@@ -321,6 +321,8 @@
     .pill-numero { background: var(--num-bg); color: var(--num); }
 
     .muted { color: var(--muted); font-size: 0.88rem; }
+      .btn-cancella { background: var(--no, #c0392b); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+    .btn-cancella:disabled { opacity: .6; cursor: wait; }
   </style>
 </head>
 <body>
@@ -449,6 +451,7 @@
               <th>Persone</th>
               <th>Note</th>
               <th>Aggiornato</th>
+              <th>Azioni</th>
             </tr>
           </thead>
           <tbody id="adesioniBody"></tbody>
@@ -823,7 +826,44 @@
         }
         noteInput.value = existing.note || "";
       } else {
-        setTipoSelection("Partecipo");
+    
+    adesioniBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-cancella]");
+      if (!btn) return;
+      const nome = btn.dataset.nome || "questo atleta";
+      if (!confirm(`Cancellare la partecipazione di ${nome} a questo evento?`)) return;
+      btn.disabled = true;
+      btn.textContent = "Cancellazione...";
+      statusMsg.textContent = "";
+      try {
+        const payload = {
+          action: "deleteAdesione",
+          id_adesione: btn.dataset.cancella,
+          id_evento: state.selectedEventId,
+          id_atleta: btn.dataset.atleta
+        };
+        if (SCRIPT_URL) {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "Lo script Google non supporta ancora la cancellazione (action deleteAdesione)");
+        }
+        state.adesioni = state.adesioni.filter(x => !(String(x.id_evento) === String(state.selectedEventId) && String(x.id_atleta) === String(btn.dataset.atleta)));
+        renderAll();
+        statusMsg.style.color = "var(--ok)";
+        statusMsg.textContent = `Partecipazione di ${nome} cancellata.`;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Cancella";
+        statusMsg.style.color = "var(--no)";
+        statusMsg.textContent = "Errore cancellazione: " + err.message;
+      }
+    });
+
+    setTipoSelection("Partecipo");
         numeroPersoneInput.value = 3;
         noteInput.value = "";
       }
@@ -892,7 +932,7 @@
 
     function renderAdesioniTable() {
       if (!state.selectedEventId) {
-        adesioniBody.innerHTML = `<tr><td colspan="6" class="muted">Nessun evento selezionato.</td></tr>`;
+        adesioniBody.innerHTML = `<tr><td colspan="7" class="muted">Nessun evento selezionato.</td></tr>`;
         return;
       }
 
@@ -922,7 +962,7 @@
         .filter(r => (!nomeFilter || String(r.nome_cognome).toLowerCase().includes(nomeFilter)));
 
       if (rows.length === 0) {
-        adesioniBody.innerHTML = `<tr><td colspan="6" class="muted">Nessuna partecipazione registrata con questi filtri.</td></tr>`;
+        adesioniBody.innerHTML = `<tr><td colspan="7" class="muted">Nessuna partecipazione registrata con questi filtri.</td></tr>`;
         return;
       }
 
@@ -940,6 +980,7 @@
             <td>${r.persone}</td>
             <td>${r.note || ""}</td>
             <td class="muted">${r.aggiornato_il || ""}</td>
+            <td><button type="button" class="btn-cancella" data-cancella="${r.id_adesione || ""}" data-atleta="${r.id_atleta}" data-nome="${r.nome_cognome}">Cancella</button></td>
           </tr>
         `;
       }).join("");
